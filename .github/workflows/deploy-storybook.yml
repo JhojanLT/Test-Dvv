@@ -1,0 +1,45 @@
+# .github/workflows/deploy-storybook.yml
+name: Deploy Storybook
+
+# ¿Cuándo se ejecuta? Cada vez que haces push a main
+on:
+  push:
+    branches: [main]
+
+# Permisos para publicar en GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Descarga tu código
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Instala Node.js
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 3. Instala dependencias
+      - name: Install dependencies
+        run: npm install
+
+      # 4. Compila Storybook a HTML estático
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      # 5. Sube los archivos a GitHub Pages
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static
+
+      # 6. Publica
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
